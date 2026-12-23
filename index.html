@@ -3,92 +3,327 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chess Progress Log v2</title>
+    <title>Chess Progress Log v3</title>
     <style>
         :root {
-            --bg-color: #f4f4f4;
-            --card-bg: #ffffff;
-            --text-main: #333333;
-            --accent: #2c3e50;
-            --border: #dddddd;
+            --bg-color: #efece6;
+            --card-bg: #fffdf9;
+            --text-main: #2b2623;
+            --text-muted: #6e645b;
+            --accent: #2f4f3e;       /* クラシック・トーナメントグリーン */
+            --accent-dark: #21382c;
+            --wood: #5c4033;         /* ウォルナット */
+            --gold: #b88a44;         /* アクセントゴールド */
+            --border: #d8d0c3;
+            --danger: #9e2a2b;
+            --sq-light: #e7dfd1;
+            --sq-dark: #cfc3ae;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
             background-color: var(--bg-color);
+            background-image:
+                linear-gradient(45deg, rgba(92, 64, 51, 0.03) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(92, 64, 51, 0.03) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(92, 64, 51, 0.03) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(92, 64, 51, 0.03) 75%);
+            background-size: 28px 28px;
+            background-position: 0 0, 0 14px, 14px -14px, -14px 0;
             color: var(--text-main);
             margin: 0;
-            padding: 10px;
+            padding: 12px 12px 32px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
         .container { width: 100%; max-width: 500px; }
-        h1 { text-align: center; font-size: 1.5rem; color: var(--accent); margin-bottom: 20px; }
-        
+
+        /* ヘッダー（チェス盤ストライプ入り） */
+        .header {
+            background: var(--accent);
+            color: #fffdf9;
+            border-radius: 10px 10px 0 0;
+            padding: 16px 15px 12px;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+        }
+        .header h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.45rem;
+            letter-spacing: 0.04em;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .header .subtitle {
+            font-size: 0.78rem;
+            color: rgba(255,253,249,0.8);
+            margin-top: 4px;
+        }
+        .board-stripe {
+            height: 8px;
+            background-image: linear-gradient(90deg, var(--wood) 50%, var(--sq-light) 50%);
+            background-size: 16px 8px;
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
         .card {
             background: var(--card-bg);
-            border-radius: 8px;
+            border-radius: 10px;
             padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(43,38,35,0.07);
             border: 1px solid var(--border);
         }
-        h2 { font-size: 1.1rem; margin-top: 0; border-bottom: 2px solid var(--accent); padding-bottom: 5px; }
-
-        label { display: block; margin: 10px 0 5px; font-weight: bold; font-size: 0.9rem; }
-        input, select, textarea {
-            width: 100%; padding: 10px; border: 1px solid var(--border);
-            border-radius: 4px; box-sizing: border-box; font-size: 1rem;
+        h2 {
+            font-family: Georgia, "Hiragino Mincho ProN", serif;
+            font-size: 1.05rem;
+            margin: 0 0 10px;
+            color: var(--wood);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .flex-row { display: flex; gap: 10px; align-items: center; }
-        .flex-row input { flex: 1; }
+
+        /* ELOプログレス */
+        .elo-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        .elo-main {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: var(--accent);
+            font-family: Georgia, serif;
+        }
+        .elo-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e6dfd4;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--gold));
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .elo-edit-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--wood);
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            width: auto;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        /* フォーム */
+        label {
+            display: block;
+            margin: 10px 0 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--wood);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .flex-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        .flex-row > div { flex: 1; }
+
+        .check-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: #f8f5ef;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+        .check-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-weight: normal;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .check-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+        }
 
         button {
-            width: 100%; padding: 12px; margin-top: 10px;
-            border: none; border-radius: 4px; font-weight: bold; cursor: pointer;
-            transition: opacity 0.2s;
+            width: 100%;
+            padding: 11px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.05s;
         }
-        .btn-save { background-color: var(--accent); color: white; }
-        .btn-copy { background-color: #666; color: white; }
-        .btn-csv { background-color: #eee; color: #333; border: 1px solid #ccc; }
+        button:active { transform: scale(0.99); }
+        .btn-save { background-color: var(--accent); color: #fffdf9; margin-top: 14px; }
+        .btn-save:hover { background-color: var(--accent-dark); }
+        .btn-copy { background-color: var(--wood); color: #fffdf9; }
+        .btn-csv { background-color: #f0ebe2; color: var(--text-main); border: 1px solid var(--border); }
+        .btn-danger { background-color: transparent; color: var(--danger); border: 1px solid #e0c4c4; margin-top: 16px; font-size: 0.82rem; padding: 8px; }
 
-        .log-item { font-size: 0.8rem; border-bottom: 1px solid #eee; padding: 5px 0; }
+        /* 履歴リスト */
+        .log-item {
+            font-size: 0.82rem;
+            border-bottom: 1px dashed var(--border);
+            padding: 8px 0;
+            line-height: 1.45;
+        }
+        .log-item:last-child { border-bottom: none; }
+        .badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            margin-right: 4px;
+            color: #fff;
+            background: var(--accent);
+        }
+        .badge-game { background: var(--wood); }
+        .badge-review { background: var(--gold); color: #fff; }
+        .log-meta { color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Chess Progress Log v2</h1>
+    <div class="header">
+        <h1><span>♞</span> Chess Progress Log v3</h1>
+        <div class="subtitle">Daily Tactics &amp; Rapid Match Journal</div>
+    </div>
+    <div class="board-stripe"></div>
+
+    <!-- ELOプログレスバー -->
+    <div class="card">
+        <h2>
+            <span>♔ 目標レーティング</span>
+            <button type="button" class="elo-edit-btn" onclick="editElo()">数値更新</button>
+        </h2>
+        <div class="elo-row">
+            <div><span class="elo-main" id="display-elo">1036</span> <span class="elo-sub">/ <span id="display-target">1200</span></span></div>
+            <div class="elo-sub" id="display-remaining">あと 164</div>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="elo-bar" style="width: 50%;"></div>
+        </div>
+    </div>
 
     <!-- 入力フォーム -->
     <div class="card">
-        <h2>📝 今日の記録</h2>
-        
-        <!-- 日付選択を追加 -->
-        <label>日付</label>
-        <input type="date" id="log-date">
+        <h2><span>♙ 今日の記録</span></h2>
 
-        <label>種別</label>
-        <select id="type">
-            <option value="Daily">Daily (パズル/Duo)</option>
-            <option value="Game">Game (対局ログ)</option>
-        </select>
+        <div class="flex-row">
+            <div>
+                <label>日付</label>
+                <input type="date" id="log-date">
+            </div>
+            <div>
+                <label>種別</label>
+                <select id="type">
+                    <option value="Daily">Daily (パズル/Duo)</option>
+                    <option value="Game">Game (対局ログ)</option>
+                </select>
+            </div>
+        </div>
 
         <div id="daily-fields">
             <label>パズル成功数 (0-4)</label>
             <input type="number" id="puzzle" min="0" max="4" value="0">
-            <label>
-                <input type="checkbox" id="duolingo" style="width: auto;"> Duolingo完了
-            </label>
+            <div class="check-group">
+                <label class="check-label">
+                    <input type="checkbox" id="duolingo"> Duolingo完了
+                </label>
+                <label class="check-label">
+                    <input type="checkbox" id="puzzle-review"> 納得できない問題あり（要復習）
+                </label>
+            </div>
         </div>
 
         <div id="game-fields" style="display:none;">
-            <label>正確度 (%)</label>
-            <input type="number" id="accuracy" placeholder="85.5">
             <div class="flex-row">
-                <div><label>B</label><input type="number" id="blunder" value="0"></div>
-                <div><label>M</label><input type="number" id="mistake" value="0"></div>
-                <div><label>I</label><input type="number" id="inaccuracy" value="0"></div>
+                <div>
+                    <label>環境</label>
+                    <select id="platform">
+                        <option value="Chess.com">Chess.com</option>
+                        <option value="Duolingo">Duolingo</option>
+                    </select>
+                </div>
+                <div>
+                    <label>手番</label>
+                    <select id="color">
+                        <option value="白">白番 ♔</option>
+                        <option value="黒">黒番 ♚</option>
+                    </select>
+                </div>
+                <div>
+                    <label>結果</label>
+                    <select id="result">
+                        <option value="Win">勝 (Win)</option>
+                        <option value="Draw">分 (Draw)</option>
+                        <option value="Loss">負 (Loss)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex-row">
+                <div>
+                    <label>正確度 (%)</label>
+                    <input type="number" step="0.1" id="accuracy" placeholder="85.5">
+                </div>
+                <div>
+                    <label>ELO変動</label>
+                    <input type="text" id="elo-diff" placeholder="+8 / -7">
+                </div>
+            </div>
+            <div class="flex-row">
+                <div><label>B (大悪手)</label><input type="number" id="blunder" value="0"></div>
+                <div><label>M (悪手)</label><input type="number" id="mistake" value="0"></div>
+                <div><label>I (疑問手)</label><input type="number" id="inaccuracy" value="0"></div>
             </div>
             <label>納得感</label>
             <select id="satisfaction">
@@ -99,21 +334,22 @@
         </div>
 
         <label>一言メモ</label>
-        <textarea id="memo" rows="2" placeholder="ミス内容や気づき"></textarea>
+        <textarea id="memo" rows="2" placeholder="ミス内容・気になった局面・気づき"></textarea>
 
         <button class="btn-save" onclick="saveLog()">保存</button>
     </div>
 
     <!-- アクションボタン -->
     <div class="card">
-        <h2>📊 アクション (日曜用)</h2>
+        <h2><span>♖ アクション (日曜用)</span></h2>
         <button class="btn-copy" onclick="copyForAI()">AI解析用テキストをコピー</button>
         <button class="btn-csv" onclick="downloadCSV()">CSVをダウンロード</button>
-        <button class="btn-csv" onclick="clearData()" style="color: red; margin-top: 20px;">データ全消去</button>
+        <button class="btn-danger" onclick="clearData()">データ全消去</button>
     </div>
 
+    <!-- 履歴 -->
     <div id="history" class="card">
-        <h2>最近の履歴 (最新5件)</h2>
+        <h2><span>♗ 最近の履歴 (最新5件)</span></h2>
         <div id="log-list"></div>
     </div>
 </div>
@@ -124,13 +360,40 @@
     const gameFields = document.getElementById('game-fields');
     const logDateInput = document.getElementById('log-date');
 
-    // ページ読み込み時に今日の日付をセット
+    // ELO管理（localStorage互換）
+    function loadElo() {
+        const current = parseInt(localStorage.getItem('chessCurrentElo') || '1036', 10);
+        const target = parseInt(localStorage.getItem('chessTargetElo') || '1200', 10);
+        const base = target <= 1200 ? 700 : target - 200; // バーの起点
+        const pct = Math.max(0, Math.min(100, Math.round(((current - base) / (target - base)) * 100)));
+
+        document.getElementById('display-elo').textContent = current;
+        document.getElementById('display-target').textContent = target;
+        const diff = target - current;
+        document.getElementById('display-remaining').textContent = diff > 0 ? `あと ${diff}` : '目標達成！';
+        document.getElementById('elo-bar').style.width = `${pct}%`;
+    }
+
+    function editElo() {
+        const cur = localStorage.getItem('chessCurrentElo') || '1036';
+        const tgt = localStorage.getItem('chessTargetElo') || '1200';
+        const newCur = prompt('現在のELOを入力してください', cur);
+        if (newCur === null) return;
+        const newTgt = prompt('目標ELOを入力してください', tgt);
+        if (newTgt === null) return;
+        if (!isNaN(parseInt(newCur, 10))) localStorage.setItem('chessCurrentElo', parseInt(newCur, 10));
+        if (!isNaN(parseInt(newTgt, 10))) localStorage.setItem('chessTargetElo', parseInt(newTgt, 10));
+        loadElo();
+    }
+
+    // ページ読み込み時初期化
     window.onload = function() {
         const today = new Date();
         const yyyy = today.getFullYear();
         const mm = ("0" + (today.getMonth() + 1)).slice(-2);
         const dd = ("0" + today.getDate()).slice(-2);
         logDateInput.value = `${yyyy}-${mm}-${dd}`;
+        loadElo();
         displayHistory();
     };
 
@@ -145,7 +408,7 @@
         }
     });
 
-    // 保存機能
+    // 保存機能（既存キー chessLogs と完全互換）
     function saveLog() {
         const logs = JSON.parse(localStorage.getItem('chessLogs') || '[]');
         const newLog = {
@@ -158,7 +421,13 @@
             mistake: document.getElementById('mistake').value,
             inaccuracy: document.getElementById('inaccuracy').value,
             satisfaction: document.getElementById('satisfaction').value,
-            memo: document.getElementById('memo').value
+            memo: document.getElementById('memo').value,
+            // v3追加項目
+            puzzleReview: document.getElementById('puzzle-review').checked,
+            platform: document.getElementById('platform').value,
+            color: document.getElementById('color').value,
+            result: document.getElementById('result').value,
+            eloDiff: document.getElementById('elo-diff').value
         };
         logs.unshift(newLog);
         localStorage.setItem('chessLogs', JSON.stringify(logs));
@@ -171,10 +440,30 @@
         const historyDiv = document.getElementById('log-list');
         const logs = JSON.parse(localStorage.getItem('chessLogs') || '[]');
         historyDiv.innerHTML = '';
+        if (logs.length === 0) {
+            historyDiv.innerHTML = '<div class="log-meta">まだ記録がありません。</div>';
+            return;
+        }
         logs.slice(0, 5).forEach(log => {
             const item = document.createElement('div');
             item.className = 'log-item';
-            item.innerHTML = `<strong>${log.date} [${log.type}]</strong> ${log.memo}`;
+            const badgeClass = log.type === 'Game' ? 'badge badge-game' : 'badge';
+            const reviewTag = log.puzzleReview ? '<span class="badge badge-review">要復習</span>' : '';
+            let meta = '';
+            if (log.type === 'Daily') {
+                meta = `パズル:${log.puzzle || 0}/4 / Duo:${log.duo ? '完了' : '未'}`;
+            } else {
+                const pf = log.platform ? `${log.platform} ` : '';
+                const col = log.color ? `${log.color} ` : '';
+                const res = log.result ? `${log.result} ` : '';
+                const diff = log.eloDiff ? `(${log.eloDiff}) ` : '';
+                meta = `${pf}${col}${res}${diff}正確度:${log.accuracy || '-'}% B:${log.blunder || 0} M:${log.mistake || 0} [${log.satisfaction || '-'}]`;
+            }
+            item.innerHTML = `
+                <div><strong>${log.date}</strong> <span class="${badgeClass}">${log.type}</span>${reviewTag}</div>
+                <div class="log-meta">${meta}</div>
+                ${log.memo ? `<div>${log.memo.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>` : ''}
+            `;
             historyDiv.appendChild(item);
         });
     }
@@ -183,24 +472,37 @@
     function copyForAI() {
         const logs = JSON.parse(localStorage.getItem('chessLogs') || '[]');
         if (logs.length === 0) return alert('データがありません');
-        let text = "【週次レビュー依頼】\n今週のチェス記録です。弱点を3つ抽出してください。\n\n";
+        const curElo = localStorage.getItem('chessCurrentElo') || '1036';
+        const tgtElo = localStorage.getItem('chessTargetElo') || '1200';
+        let text = `【週次レビュー依頼】\n現在ELO:${curElo} / 目標:${tgtElo}\n今週のチェス記録です。弱点・改善ポイントを3つ抽出してください。\n\n`;
         logs.slice(0, 10).forEach(l => {
-            if(l.type === 'Daily') {
-                text += `- ${l.date} [Daily] パズル:${l.puzzle}/4 Duo:${l.duo ? '完了' : '未'} メモ:${l.memo}\n`;
+            if (l.type === 'Daily') {
+                const rev = l.puzzleReview ? ' [要復習あり]' : '';
+                text += `- ${l.date} [Daily] パズル:${l.puzzle}/4 Duo:${l.duo ? '完了' : '未'}${rev} メモ:${l.memo}\n`;
             } else {
-                text += `- ${l.date} [Game] 正確度:${l.accuracy}% B:${l.blunder} M:${l.mistake} 満足度:${l.satisfaction} メモ:${l.memo}\n`;
+                const pf = l.platform || '-';
+                const col = l.color || '-';
+                const res = l.result || '-';
+                const diff = l.eloDiff ? `(${l.eloDiff})` : '';
+                text += `- ${l.date} [Game/${pf}] ${col} ${res}${diff} 正確度:${l.accuracy}% B:${l.blunder} M:${l.mistake} I:${l.inaccuracy || 0} 満足度:${l.satisfaction} メモ:${l.memo}\n`;
             }
         });
         navigator.clipboard.writeText(text);
         alert('AI用テキストをコピーしました！');
     }
 
-    // CSVダウンロード
+    // CSVダウンロード（既存列互換＋BOM付きUTF-8）
     function downloadCSV() {
         const logs = JSON.parse(localStorage.getItem('chessLogs') || '[]');
-        let csv = "Date,Type,Puzzle,Duo,Accuracy,Blunder,Mistake,Inaccuracy,Satisfaction,Memo\n";
+        let csv = "\uFEFFDate,Type,Puzzle,Duo,Accuracy,Blunder,Mistake,Inaccuracy,Satisfaction,Memo,PuzzleReview,Platform,Color,Result,EloDiff\n";
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
         logs.forEach(l => {
-            csv += `${l.date},${l.type},${l.puzzle},${l.duo},${l.accuracy},${l.blunder},${l.mistake},${l.inaccuracy},${l.satisfaction},${l.memo}\n`;
+            csv += [
+                l.date, l.type, l.puzzle, l.duo, l.accuracy,
+                l.blunder, l.mistake, l.inaccuracy, l.satisfaction,
+                esc(l.memo), l.puzzleReview || false, l.platform || '',
+                l.color || '', l.result || '', l.eloDiff || ''
+            ].join(',') + "\n";
         });
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
@@ -210,7 +512,7 @@
     }
 
     function clearData() {
-        if(confirm('全てのデータを消去しますか？')) {
+        if (confirm('全てのデータを消去しますか？')) {
             localStorage.clear();
             location.reload();
         }
